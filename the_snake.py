@@ -1,6 +1,6 @@
 """Игра «Изгиб Питона» на Pygame."""
 
-from random import randint
+from random import choice, randint
 
 import pygame
 
@@ -70,6 +70,7 @@ class Snake(GameObject):
         super().__init__()
         self.body_color = SNAKE_COLOR
         self.reset()
+        self.direction = RIGHT
 
     def update_direction(self):
         """Обновляет направление движения змейки."""
@@ -112,7 +113,7 @@ class Snake(GameObject):
         """Возвращает змейку в начальное состояние."""
         self.length = 1
         self.positions = [self.position]
-        self.direction = RIGHT
+        self.direction = choice((UP, DOWN, LEFT, RIGHT))
         self.next_direction = None
         self.last = None
 
@@ -131,6 +132,10 @@ def handle_keys(game_object):
             pygame.quit()
             raise SystemExit
 
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+            pygame.quit()
+            raise SystemExit
+
         if event.type == pygame.KEYDOWN and event.key in directions:
             new_direction = directions[event.key]
             opposite = (-game_object.direction[0], -game_object.direction[1])
@@ -140,9 +145,14 @@ def handle_keys(game_object):
 
 def place_apple(apple, snake):
     """Размещает яблоко в случайной свободной клетке."""
-    apple.randomize_position()
-    while apple.position in snake.positions:
-        apple.randomize_position()
+    occupied = set(snake.positions)
+    free_cells = [
+        (x, y)
+        for x in range(0, SCREEN_WIDTH, GRID_SIZE)
+        for y in range(0, SCREEN_HEIGHT, GRID_SIZE)
+        if (x, y) not in occupied
+    ]
+    apple.position = choice(free_cells)
 
 
 def main():
